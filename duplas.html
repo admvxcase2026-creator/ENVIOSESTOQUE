@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle de Envios · Duplas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#10131a;--pn:#181c26;--pn2:#1f2431;--bd:#2a3040;--tx:#e8ebf2;--t2:#98a1b5;--ac:#6ea8ff;--ok:#4cc38a;--wr:#f2b24c;--ld:#f2706b}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.lg{width:100%;max-width:360px;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:28px}
+.lg h1{margin:0 0 4px;font-size:19px}.lg p{margin:0 0 18px;color:var(--t2);font-size:13px}
+.lg input{width:100%;margin-bottom:10px;background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:11px 12px;color:var(--tx);font:inherit}
+.lg button{width:100%;background:var(--ac);color:#08203f;border:0;border-radius:9px;padding:11px;font-weight:700}
+#lgErr{color:var(--ld);font-size:12.5px;min-height:18px;margin-bottom:8px}
+#app{display:none;height:100%}
+.side{width:230px;background:var(--pn);border-right:1px solid var(--bd);padding:18px 12px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.side .qm{padding:6px 10px 14px}.side .qm b{display:block;font-size:15px}.side .qm small{color:var(--t2)}
+.side a{display:block;padding:10px 12px;border-radius:9px;color:var(--t2);cursor:pointer;text-decoration:none}
+.side a:hover{background:var(--pn2);color:var(--tx)}.side a.on{background:var(--pn2);color:var(--tx);box-shadow:inset 3px 0 0 var(--ac)}
+.side a small{display:block;font-size:11px;color:var(--t2);opacity:.8}
+.side .sp{flex:1}.side .out{background:none;border:1px solid var(--bd);color:var(--t2);border-radius:9px;padding:8px}
+#app{display:none}#app.on{display:flex}
+main{flex:1;min-width:0;overflow:auto;padding:24px 28px}
+h2{margin:0 0 4px;font-size:20px}.sub{color:var(--t2);margin:0 0 18px;font-size:13px}
+.chips{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}.chips button{background:var(--pn);border:1px solid var(--bd);color:var(--t2);border-radius:20px;padding:6px 14px}.chips button.on{background:var(--ac);border-color:var(--ac);color:#08203f;font-weight:700}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.k{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}.k b{font-size:26px;display:block}.k span{color:var(--t2);font-size:12.5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.box{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:16px}.box h3{margin:0 0 12px;font-size:14px}
+.rk{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;margin-bottom:9px;font-size:13px}.rk i{font-style:normal;color:var(--t2)}
+.rk .bar{grid-column:2/4;height:5px;background:var(--bg);border-radius:4px;margin-top:-4px}.rk .bar u{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.vz{color:var(--t2);padding:18px 0;text-align:center}
+.aviso{background:#2b2411;border:1px solid #5a4a1c;color:#f0dca6;border-radius:10px;padding:11px 14px;margin-bottom:16px;font-size:13px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);font-size:13px}th{color:var(--t2);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tm{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.rel{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:10px 0}
+.bt{background:var(--pn2);border:1px solid var(--bd);color:var(--tx);border-radius:9px;padding:9px 16px;margin-right:6px}.bt.p{background:var(--ac);border-color:var(--ac);color:#08203f;font-weight:700}.bt.g{background:var(--ok);border-color:var(--ok);color:#062b19;font-weight:700}
+.fm input,.fm textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;color:var(--tx);font:inherit;margin:6px 0}
+.cmp{margin-top:12px;font-size:13px;color:var(--t2)}.up{color:var(--ok)}.dn{color:var(--ld)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{background:var(--pn);border:1px solid var(--bd);color:var(--t2);border-radius:9px;padding:8px 18px}.tabs button.on{background:var(--pn2);color:var(--tx);border-color:var(--ac)}
+.paper{width:100%;min-height:55vh;background:#fff;color:#1a1d24;border:0;border-radius:10px;padding:22px;font:15px/1.6 Georgia,serif;resize:vertical}
+.nb{display:flex;gap:6px;align-items:center;margin:10px 0;flex-wrap:wrap}.nb small{color:var(--t2);margin-left:auto}
+.hist{margin-top:10px;max-height:240px;overflow:auto}.hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-bottom:1px solid var(--bd);font-size:13px}.hist span{color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soon{border:1px dashed var(--bd);border-radius:12px;padding:30px;text-align:center;color:var(--t2)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--pn2);border:1px solid var(--bd);padding:10px 18px;border-radius:10px;display:none;z-index:9}
+@media(max-width:760px){.side{width:64px;padding:10px 6px}.side a small,.side .qm small,.side .qm b{display:none}.side a{padding:10px 4px;font-size:11px;text-align:center}main{padding:16px}}
+</style></head><body>
+<div id="login"><form class="lg" onsubmit="entrar();return false">
+<h1>Controle de Envios · Duplas</h1><p>Entre com o acesso da sua dupla.</p>
+<input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="sn" type="password" placeholder="Senha" autocomplete="current-password">
+<div id="lgErr"></div><button id="btE" type="submit">Entrar</button></form></div>
+<div id="app"><nav class="side" id="side"></nav><main id="main"></main></div><div id="toast"></div>
+<script>
+const SUPABASE_URL="https://llfiwklxinautxoujpre.supabase.co", SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsZml3a2x4aW5hdXR4b3VqcHJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MDUzNTAsImV4cCI6MjEwNDQ4MTM1MH0.3dLtdv0Hvf93jXQHy2mjOTr4BJoCMHF_MzwUVEI5o38";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+const $=id=>document.getElementById(id);
+const isoLocal=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const HOJE=isoLocal(new Date());
+const fmt=iso=>{ if(!iso) return ''; const [y,m,d]=String(iso).slice(0,10).split('-'); return d+'/'+m+'/'+y; };
+const nn=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toUpperCase();
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TIPOS_OK=['semanal','bateria','extra'];
+let perfil=null, DUPLA='', PESSOAS=[], MEUS=[], tela='dash', per='mes';
+const MENU=[['dash','Dash','seus números'],['envios','Envios','em breve'],['retiradas','Retiradas','em breve'],['tempo','Quanto tempo leva meu envio?','estimativa'],['timer','Temporizador','seu tempo de análise'],['notas','Bloco de notas','anotações']];
+function toast(t){ const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>e.style.display='none',2600); }
+function segFmt(s){ s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'); }
+async function selectAll(build){ const out=[]; for(let f=0;;f+=1000){ const {data,error}=await build().range(f,f+999); if(error) throw error; out.push(...(data||[])); if(!data||data.length<1000) break; } return out; }
+
+/* ---------- login ---------- */
+async function entrar(){
+  const err=$('lgErr'); err.textContent=''; const email=$('em').value.trim(), senha=$('sn').value;
+  if(!email||!senha){ err.textContent='Preencha e-mail e senha.'; return; }
+  $('btE').disabled=true; $('btE').textContent='Entrando…';
+  try{ const {data,error}=await sb.auth.signInWithPassword({email,password:senha}); if(error){ err.textContent='E-mail ou senha inválidos.'; return; } await aoLogar(data.user); }
+  catch(e){ err.textContent='Não consegui entrar agora. Tente de novo.'; }
+  finally{ $('btE').disabled=false; $('btE').textContent='Entrar'; }
+}
+async function sair(){ await sb.auth.signOut(); location.reload(); }
+async function aoLogar(user){
+  const {data:p,error}=await sb.from('env_perfis').select('*').eq('id',user.id).maybeSingle();
+  if(error||!p){ $('lgErr').textContent='Usuário sem perfil. Fale com o administrador.'; await sb.auth.signOut(); return; }
+  if(p.papel!=='dupla'&&p.papel!=='admin'){ $('lgErr').textContent='Este acesso é só para as duplas.'; await sb.auth.signOut(); return; }
+  perfil=p; DUPLA=String(p.nome||'').trim();
+  PESSOAS=DUPLA.split(/\s+e\s+/i).map(s=>s.trim()).filter(Boolean);
+  $('login').style.display='none'; $('app').classList.add('on');
+  await carregarPdvs(); desenhaMenu(); ir(tela);
+}
+async function carregarPdvs(){
+  const {data}=await sb.from('env_destinos').select('*');
+  MEUS=(data||[]).filter(d=>nn(d.analista)===nn(DUPLA));
+}
+function desenhaMenu(){
+  $('side').innerHTML=`<div class="qm"><b>${esc(DUPLA)}</b><small>${MEUS.length} pontos de venda</small></div>`+
+   MENU.map(m=>`<a class="${tela===m[0]?'on':''}" onclick="ir('${m[0]}')">${m[1]}<small>${m[2]}</small></a>`).join('')+'<div class="sp"></div><button class="out" onclick="sair()">Sair</button>';
+}
+function ir(t){ tela=t; desenhaMenu(); const m=$('main'); m.innerHTML='<div class="vz">Carregando…</div>';
+  ({dash:telaDash,envios:()=>emBreve('Envios','Tela dos envios semanais, baterias e extras da sua dupla, no mesmo formato do administrativo.'),retiradas:()=>emBreve('Retiradas','Registro de retiradas entre pontos de venda e o aviso ao digitar o movimento.'),tempo:telaTempo,timer:telaTimer,notas:telaNotas})[t](); }
+function emBreve(t,d){ $('main').innerHTML=`<h2>${t}</h2><p class="sub">Etapa seguinte do desenvolvimento.</p><div class="soon">${d}</div>`; }
+
+/* ---------- dados dos PDVs da dupla ---------- */
+const periodo=k=>{ const h=new Date(), y=h.getFullYear(), m=h.getMonth();
+  if(k==='mes') return {de:isoLocal(new Date(y,m,1)),ate:HOJE};
+  if(k==='ant') return {de:isoLocal(new Date(y,m-1,1)),ate:isoLocal(new Date(y,m,0))};
+  if(k==='30') return {de:isoLocal(new Date(y,m,h.getDate()-29)),ate:HOJE};
+  return {de:isoLocal(new Date(y,m-5,1)),ate:HOJE}; };
+async function enviosDosPdvs(de,ate){
+  const ids=MEUS.map(d=>d.id); if(!ids.length) return [];
+  const r=await selectAll(()=>sb.from('env_envios').select('id,dest_id,dest,envio,qtd,ana,data,entrega,cancelado,sub_painel').in('dest_id',ids).gte('data',de).lte('data',ate));
+  return r.filter(x=>ids.includes(x.dest_id)&&!x.cancelado&&!x.sub_painel&&TIPOS_OK.includes(String(x.envio||'').toLowerCase()));
+}
+
+/* ---------- Dash ---------- */
+const LBL={mes:'Este mês',ant:'Mês anterior','30':'30 dias'};
+function setPer(k){ per=k; telaDash(); }
+async function telaDash(){
+  const {de,ate}=periodo(per); let rows=[];
+  try{ rows=await enviosDosPdvs(de,ate); }catch(e){ $('main').innerHTML='<div class="aviso">Não consegui carregar os dados. Tente recarregar.</div>'; return; }
+  const env=rows.length, qtd=rows.reduce((a,r)=>a+(+r.qtd||0),0), ana=rows.reduce((a,r)=>a+(+r.ana||0),0);
+  const por={}; rows.forEach(r=>{ const o=(por[r.dest||'(sem nome)']=por[r.dest||'(sem nome)']||{n:r.dest,env:0,qtd:0,ana:0}); o.env++; o.qtd+=+r.qtd||0; o.ana+=+r.ana||0; });
+  const lista=Object.values(por);
+  const rank=(campo,un)=>{ const t=[...lista].sort((a,b)=>b[campo]-a[campo]).filter(x=>x[campo]>0).slice(0,8); if(!t.length) return '<div class="vz">Sem dados no período.</div>'; const mx=t[0][campo];
+    return t.map((x,i)=>`<div class="rk"><i>${i+1}</i><span>${esc(x.n)}</span><b>${x[campo].toLocaleString('pt-BR')} ${un}</b><div class="bar"><u style="width:${Math.round(100*x[campo]/mx)}%"></u></div></div>`).join(''); };
+  $('main').innerHTML=`<h2>Dash</h2><p class="sub">${esc(DUPLA)} · ${fmt(de)} a ${fmt(ate)} · só envios semanais, baterias e extras</p>
+  <div class="chips">${['mes','ant','30'].map(k=>`<button class="${per===k?'on':''}" onclick="setPer('${k}')">${LBL[k]}</button>`).join('')}</div>
+  <div class="kp"><div class="k"><b>${env}</b><span>Envios no período</span></div><div class="k"><b>${qtd.toLocaleString('pt-BR')}</b><span>Itens enviados</span></div>
+  <div class="k"><b>${ana.toLocaleString('pt-BR')}</b><span>Itens analisados</span></div><div class="k"><b>${qtd?Math.round(1000*ana/qtd)/10:0}%</b><span>Analisados sobre enviados</span></div></div>
+  <div class="cols"><div class="box"><h3>Pontos com mais itens enviados</h3>${rank('qtd','itens')}</div><div class="box"><h3>Pontos com mais itens analisados</h3>${rank('ana','itens')}</div></div>`;
+}
+
+/* ---------- Quanto tempo leva meu envio ---------- */
+function difDias(a,b){ return Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/86400000); }
+async function telaTempo(){
+  const {de,ate}=periodo('6m'); let rows=[];
+  try{ rows=(await enviosDosPdvs(de,ate)).filter(r=>r.entrega&&r.data); }catch(e){ $('main').innerHTML='<div class="aviso">Não consegui carregar os dados.</div>'; return; }
+  const por={}; rows.forEach(r=>{ const d=difDias(r.data,r.entrega); if(d<0||d>60) return; const o=(por[r.dest]=por[r.dest]||{n:r.dest,v:[]}); o.v.push(d); });
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length, med=a=>{ const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; };
+  const L=Object.values(por).map(o=>({n:o.n,q:o.v.length,m:avg(o.v),md:med(o.v),mn:Math.min(...o.v),mx:Math.max(...o.v)})).sort((a,b)=>b.m-a.m);
+  const todos=Object.values(por).flatMap(o=>o.v);
+  const f1=x=>(Math.round(x*10)/10).toLocaleString('pt-BR');
+  $('main').innerHTML=`<h2>Quanto tempo leva meu envio?</h2><p class="sub">Média de dias entre a saída e a chegada nos seus pontos, nos últimos 6 meses.</p>
+  <div class="aviso">Isto é uma estimativa feita com os envios dos últimos meses. Não é o prazo real da transportadora e pode mudar por feriado, volume ou rota.</div>
+  ${todos.length?`<div class="kp"><div class="k"><b>${f1(avg(todos))} dias</b><span>Média de todos os seus pontos</span></div><div class="k"><b>${f1(med(todos))} dias</b><span>Mediana (o valor do meio)</span></div><div class="k"><b>${todos.length}</b><span>Envios considerados</span></div></div>
+  <div class="box"><table><tr><th>Ponto de venda</th><th class="n">Envios</th><th class="n">Média</th><th class="n">Mediana</th><th class="n">Menor</th><th class="n">Maior</th></tr>${L.map(x=>`<tr><td>${esc(x.n)}</td><td class="n">${x.q}</td><td class="n"><b>${f1(x.m)}</b></td><td class="n">${f1(x.md)}</td><td class="n">${x.mn}</td><td class="n">${x.mx}</td></tr>`).join('')}</table></div>`:'<div class="vz">Ainda não há envios com chegada registrada nos seus pontos neste período.</div>'}`;
+}
+
+/* ---------- Temporizador (um por pessoa, tempos salvos para comparar) ---------- */
+const TK=p=>'dpl_tmr_'+nn(DUPLA)+'_'+nn(p);
+function tmrGet(p){ try{ return JSON.parse(localStorage.getItem(TK(p)))||{acum:0,ini:null}; }catch(e){ return {acum:0,ini:null}; } }
+function tmrSet(p,v){ try{ localStorage.setItem(TK(p),JSON.stringify(v)); }catch(e){} }
+const tmrSeg=p=>{ const s=tmrGet(p); return s.acum+(s.ini?(Date.now()-s.ini)/1000:0); };
+let _tmrLoop=null;
+async function telaTimer(){
+  let hist=[]; try{ const {data}=await sb.from('dpl_tempos').select('*').eq('dupla',DUPLA).order('data',{ascending:false}).order('id',{ascending:false}).limit(60); hist=data||[]; }catch(e){}
+  window._tmrHist=hist;
+  $('main').innerHTML=`<h2>Temporizador</h2><p class="sub">Cada um marca o seu tempo de análise. Ao finalizar, o tempo fica salvo para comparar com as próximas análises.</p><div class="tm">${PESSOAS.map((p,i)=>`<div class="box" id="tm${i}"></div>`).join('')}</div>`;
+  PESSOAS.forEach((p,i)=>desenhaTimer(i)); clearInterval(_tmrLoop); _tmrLoop=setInterval(()=>{ if(tela!=='timer'){ clearInterval(_tmrLoop); return; } PESSOAS.forEach((p,i)=>{ const e=document.getElementById('rl'+i); if(e) e.textContent=segFmt(tmrSeg(p)); }); },500);
+}
+function desenhaTimer(i){
+  const p=PESSOAS[i], s=tmrGet(p), rodando=!!s.ini, tem=tmrSeg(p)>0, meus=(window._tmrHist||[]).filter(h=>nn(h.autor)===nn(p));
+  const ult=meus[0], ant=meus.slice(1,6), mAnt=ant.length?ant.reduce((a,h)=>a+h.segundos,0)/ant.length:null;
+  let cmp=''; if(ult&&mAnt){ const d=(ult.segundos-mAnt)/mAnt*100; cmp=`<div class="cmp">Última análise: <b>${segFmt(ult.segundos)}</b> · média das ${ant.length} anteriores: ${segFmt(mAnt)} · <span class="${d<=0?'up':'dn'}">${d<=0?'':'+'}${Math.round(d)}%</span></div>`; }
+  else if(ult) cmp=`<div class="cmp">Última análise: <b>${segFmt(ult.segundos)}</b></div>`;
+  document.getElementById('tm'+i).innerHTML=`<h3>${esc(p)}</h3><div class="rel" id="rl${i}">${segFmt(tmrSeg(p))}</div>
+  <button class="bt p" onclick="tmrIni(${i})">${rodando?'Rodando…':(tem?'Retomar':'Iniciar')}</button>
+  <button class="bt" onclick="tmrPausa(${i})" ${rodando?'':'disabled'}>Pausar</button>
+  <button class="bt g" onclick="tmrFim(${i})" ${(tem||rodando)?'':'disabled'}>Finalizar e salvar</button><div id="tf${i}"></div>${cmp}
+  <div class="hist">${meus.slice(0,8).map(h=>`<div><b>${fmt(h.data)}</b><span>${h.pdvs?h.pdvs+' pontos · ':''}${esc(h.obs||'')}</span><b>${segFmt(h.segundos)}</b></div>`).join('')||'<div><span>Nenhum tempo salvo ainda.</span></div>'}</div>`;
+}
+function tmrIni(i){ const p=PESSOAS[i], s=tmrGet(p); if(s.ini) return; tmrSet(p,{acum:s.acum,ini:Date.now()}); desenhaTimer(i); }
+function tmrPausa(i){ const p=PESSOAS[i], s=tmrGet(p); if(!s.ini) return; tmrSet(p,{acum:s.acum+(Date.now()-s.ini)/1000,ini:null}); desenhaTimer(i); }
+function tmrFim(i){ const p=PESSOAS[i]; tmrPausa(i);
+  document.getElementById('tf'+i).innerHTML=`<div class="fm"><input id="tp${i}" type="number" min="0" placeholder="Quantos pontos de venda você analisou? (opcional)"><input id="to${i}" placeholder="Observação (opcional)"><button class="bt g" onclick="tmrSalva(${i})">Salvar tempo</button><button class="bt" onclick="desenhaTimer(${i})">Voltar</button></div>`; }
+async function tmrSalva(i){ const p=PESSOAS[i], seg=Math.round(tmrSeg(p)); if(seg<=0) return;
+  const pdvs=parseInt(document.getElementById('tp'+i).value)||null, obs=(document.getElementById('to'+i).value||'').trim()||null;
+  const {error}=await sb.from('dpl_tempos').insert({dupla:DUPLA,autor:p,data:HOJE,segundos:seg,pdvs,obs});
+  if(error){ alert('Não consegui salvar o tempo. Tente de novo.\n\n'+(error.message||error)); return; }
+  tmrSet(p,{acum:0,ini:null}); toast('Tempo salvo.'); telaTimer(); }
+
+/* ---------- Bloco de notas (uma folha por pessoa; salvar, apagar e restaurar versões) ---------- */
+let notaDe=0;
+async function telaNotas(){
+  const p=PESSOAS[notaDe]||PESSOAS[0]; let h=[];
+  try{ const {data,error}=await sb.from('dpl_notas').select('*').eq('dupla',DUPLA).eq('autor',p).order('id',{ascending:false}).limit(30); if(error) throw error; h=data||[]; }catch(e){ $('main').innerHTML='<div class="aviso">Não consegui carregar as notas.</div>'; return; }
+  window._notaH=h; const atual=h[0]&&h[0].tipo!=='apagado'?h[0].texto:'';
+  $('main').innerHTML=`<h2>Bloco de notas</h2><p class="sub">Escreva onde estiver o seu nome. O que você salva fica guardado e dá para restaurar versões antigas.</p>
+  <div class="tabs">${PESSOAS.map((x,i)=>`<button class="${i===notaDe?'on':''}" onclick="notaDe=${i};telaNotas()">${esc(x)}</button>`).join('')}</div>
+  <textarea class="paper" id="np" placeholder="Escreva aqui…">${esc(atual)}</textarea>
+  <div class="nb"><button class="bt p" onclick="notaSalva()">Salvar</button><button class="bt" onclick="notaApaga()">Apagar tudo</button><small id="ns">${h[0]?'Última versão: '+new Date(h[0].criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Nada salvo ainda'}</small></div>
+  <div class="box"><h3>Restaurar uma versão anterior</h3><div class="hist">${h.length?h.map((x,i)=>`<div><b>${new Date(x.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</b><span>${x.tipo==='apagado'?'(apagado)':esc((x.texto||'').slice(0,70)||'(vazio)')}</span><button class="bt" onclick="notaRest(${i})">Restaurar</button></div>`).join(''):'<div><span>Sem versões ainda.</span></div>'}</div></div>`;
+}
+async function notaGrava(texto,tipo,msg){ const p=PESSOAS[notaDe]||PESSOAS[0];
+  const {error}=await sb.from('dpl_notas').insert({dupla:DUPLA,autor:p,texto,tipo});
+  if(error){ alert('Não consegui salvar. Tente de novo.\n\n'+(error.message||error)); return; } toast(msg); telaNotas(); }
+function notaSalva(){ const t=$('np').value; if(!t.trim()){ toast('A nota está vazia. Use "Apagar tudo" se quiser limpar.'); return; } notaGrava(t,'salvo','Nota salva.'); }
+function notaApaga(){ if(!confirm('Apagar toda a nota? Dá para restaurar depois pela lista de versões.')) return; notaGrava('','apagado','Nota apagada. Dá para restaurar abaixo.'); }
+function notaRest(i){ const x=(window._notaH||[])[i]; if(!x) return; if(x.tipo==='apagado'){ toast('Essa versão é de uma nota apagada. Escolha uma versão com texto.'); return; } notaGrava(x.texto,'salvo','Versão restaurada.'); }
+window.addEventListener('beforeunload',e=>{ const n=$('np'); if(n&&window._notaH){ const at=window._notaH[0]&&window._notaH[0].tipo!=='apagado'?window._notaH[0].texto:''; if(n.value!==at){ e.preventDefault(); e.returnValue=''; } } });
+
+/* ---------- sessão ---------- */
+(async()=>{ try{ const {data}=await sb.auth.getSession(); if(data&&data.session) await aoLogar(data.session.user); }catch(e){} })();
+</script></body></html>
